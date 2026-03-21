@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux'
 import { selectedStations } from '../state/shortestPathSlice'
-import { useGetShortestPathQuery } from '../queries/shortestPathAPI'
+import { useGetShortestPathQuery } from '../queries/apiSlice'
 
 const ShortestPath = () => {
   const storedSelectedStations = useSelector(selectedStations)
@@ -49,7 +49,7 @@ const ShortestPath = () => {
           key={station.id ?? station.name}
           className="relative pl-8 sm:pl-32 py-6 group"
         >
-          <div className="font-caveat font-medium text-2xl text-indigo-500 mb-1 sm:mb-0">
+          <div className="font-caveat font-medium text-2xl tfl-circle mb-1 sm:mb-0">
             {station.name}
           </div>
 
@@ -69,7 +69,11 @@ const ShortestPath = () => {
           </div>
         </div>
       ))}
+      <div class="bg-bakerloo text-black p-4 font-sans">
+        Bakerloo Line
+      </div>
     </div>
+    
   )
 }
 

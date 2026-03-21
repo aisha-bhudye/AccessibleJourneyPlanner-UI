@@ -1,42 +1,56 @@
 import { useState, useEffect } from "react";
-import { API_URL } from "../constants";
 import { useDispatch } from "react-redux";
-import { setSelectedStations, resetSelectedStations} from "../state/shortestPathSlice";
-import FetchExecution from "../common/execute-fetch";
+import { setSelectedStations, resetSelectedStations } from "../state/shortestPathSlice";
+import { useGetStationsQuery } from "../queries/apiSlice";
 
 const DropDownListBox = () => {
-
   const dispatch = useDispatch();
+
   const [fromStationId, setFromStationId] = useState("");
   const [toStationId, setToStationId] = useState("");
-  const [stationOptions, setStationOptions] = useState([]);
 
+
+  // Fetch stations via RTK Query
+  const {
+    data: stationOptions = [],
+    isLoading,
+    isFetching,
+    isError,
+    error,
+  } = useGetStationsQuery();
+
+
+  // Keep your reset behavior on mount (no longer fetching here)
   useEffect(() => {
-    (async () => {
-      try {
-        dispatch(resetSelectedStations());
-        const stationResponse = await FetchExecution.runFetch('GET', API_URL.STATIONS)
-        setStationOptions(stationResponse);
-      } catch (error) {
-        console.error("Error fetching data from APIs:", error);
-      }
-    })();
-  }, []);
+    dispatch(resetSelectedStations());
+  }, [dispatch]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    // Add your form submission logic here
-    console.log("Form submitted:", fromStationId, toStationId);
-    const userSelectedStations = {
-      fromStationId: fromStationId,
-      toStationId: toStationId,
-    };
-    dispatch(setSelectedStations(userSelectedStations))
 
+    const userSelectedStations = {
+      fromStationId,
+      toStationId,
+    };
+
+    dispatch(setSelectedStations(userSelectedStations));
   };
+
+  const disableSubmit = !fromStationId || !toStationId || isLoading || isFetching;
 
   return (
     <div className="w-full max-w-xl mx-auto mb-8">
+      {/* Optional status UI */}
+      {isLoading || isFetching ? (
+        <div className="mb-3 text-sm text-slate-500">Loading stations…</div>
+      ) : null}
+
+      {isError ? (
+        <div className="mb-3 text-sm text-red-600">
+          Failed to load stations: {String(error?.status ?? error)}
+        </div>
+      ) : null}
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
           <span>Fr Station:</span>
@@ -46,6 +60,7 @@ const DropDownListBox = () => {
             onChange={(event) => setFromStationId(event.target.value)}
             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm
                       focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            disabled={isLoading || isFetching || isError}
           >
             <option value="">Station</option>
             {stationOptions.map((station) => (
@@ -64,6 +79,7 @@ const DropDownListBox = () => {
             onChange={(event) => setToStationId(event.target.value)}
             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm
                       focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            disabled={isLoading || isFetching || isError}
           >
             <option value="">Station</option>
             {stationOptions.map((station) => (
@@ -76,12 +92,16 @@ const DropDownListBox = () => {
 
         <button
           type="submit"
+          disabled={disableSubmit}
           className="inline-flex w-full sm:w-auto items-center justify-center rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm
                     hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 active:bg-indigo-700 disabled:opacity-60"
         >
           Submit
         </button>
       </form>
+      <div className="bg-tfl-bakerloo font-sans text-white p-4">
+        Bakerloo Line
+    </div>
     </div>
   );
 };
