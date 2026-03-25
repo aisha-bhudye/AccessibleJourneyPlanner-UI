@@ -99,9 +99,7 @@ const DropDownListBox = () => {
           Submit
         </button>
       </form>
-      <div className="bg-tfl-bakerloo font-sans text-white p-4">
-        Bakerloo Line
-    </div>
+
     </div>
   );
 };

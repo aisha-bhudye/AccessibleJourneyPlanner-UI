@@ -2,6 +2,24 @@ import { useSelector } from 'react-redux'
 import { selectedStations } from '../state/shortestPathSlice'
 import { useGetShortestPathQuery } from '../queries/apiSlice'
 
+// Map your line names (or ids) to actual colours.
+// You can expand this to all TfL lines.
+const LINE_COLOURS = {
+  bakerloo: '#B36305',
+  central: '#E32017',
+  circle: '#FFD300',
+  district: '#00782A',
+  hammersmithandcity: '#F3A9BB',
+  jubilee: '#A0A5A9',
+  metropolitan: '#9B0056',
+  northern: '#000000',
+  piccadilly: '#003688',
+  victoria: '#0098D4',
+  waterlooandcity: '#95CDBA',
+  default: '#CBD5E1', // slate-300-ish fallback
+}
+
+
 const ShortestPath = () => {
   const storedSelectedStations = useSelector(selectedStations)
 
@@ -44,34 +62,74 @@ const ShortestPath = () => {
 
   return (
     <div className="-my-6">
-      {shortestPathStations.map((station) => (
+      {shortestPathStations.map((station) => {
+        const lineName = station.lines?.[0] ?? ''
+        const lineColour = LINE_COLOURS[lineName] ?? LINE_COLOURS.default
+
+        return (
         <div
           key={station.id ?? station.name}
           className="relative pl-8 sm:pl-32 py-6 group"
+          style={{ '--line-color': lineColour }}          
         >
-          <div className="font-caveat font-medium text-2xl tfl-circle mb-1 sm:mb-0">
-            {station.name}
-          </div>
+            <div className="h-8 mb-1 sm:mb-0" aria-hidden />
+            <div
+              className={[
+                'flex flex-col sm:flex-row items-start mb-1',
+                'group-last:before:hidden', 
+                'before:absolute before:left-2 sm:before:left-0',
+                'before:h-full before:px-px before:bg-[var(--line-color)]',
+                'sm:before:ml-[6.5rem] before:self-start',
+                'before:-translate-x-1/2 before:translate-y-3',
+                'after:absolute after:left-2 sm:after:left-0',
+                'after:w-2 after:h-2 after:bg-indigo-600',
+                'after:border-4 after:box-content after:border-red-600',
+                'after:rounded-full sm:after:ml-[6.5rem]',
+                'after:-translate-x-1/2 after:translate-y-1.5',
+              ].join(' ')}
+            >           
+            {/* <time className="sm:absolute left-0 translate-y-0.5 inline-flex items-center justify-center text-xs font-semibold uppercase w-20 h-6 mb-3 sm:mb-0 text-emerald-600 bg-emerald-100 rounded-full">
+              YYY
+            </time> */}
+            <div
+              className="
+                sm:absolute left-0
+                translate-y-0.5
+                flex flex-col gap-1
+                w-20
+                items-center
+                sm:items-end
+                mb-3 sm:mb-0
+              "
+              aria-hidden
+            >
+              {station.lines.map((line) => {
+                const colour = LINE_COLOURS[line] ?? LINE_COLOURS.default
 
-          <div className="flex flex-col sm:flex-row items-start mb-1 group-last:before:hidden before:absolute before:left-2 sm:before:left-0 before:h-full before:px-px before:bg-slate-300 sm:before:ml-[6.5rem] before:self-start before:-translate-x-1/2 before:translate-y-3 after:absolute after:left-2 sm:after:left-0 after:w-2 after:h-2 after:bg-indigo-600 after:border-4 after:box-content after:border-slate-50 after:rounded-full sm:after:ml-[6.5rem] after:-translate-x-1/2 after:translate-y-1.5">
-            <time className="sm:absolute left-0 translate-y-0.5 inline-flex items-center justify-center text-xs font-semibold uppercase w-20 h-6 mb-3 sm:mb-0 text-emerald-600 bg-emerald-100 rounded-full">
-              {station.id}
-            </time>
+                return (
+                  <span
+                    key={line}
+                    className="block rounded-sm"
+                    style={{
+                      width: '0.75rem',   // ~ same as station circle
+                      height: '0.5rem',
+                      backgroundColor: colour,
+                    }}
+                  />
+                )
+              })}
+            </div>
             <div className="text-xl font-bold text-slate-900">
-              Acme was founded in Milan, Italy
+              {station.name}
             </div>
           </div>
 
-          <div className="text-slate-500">
-            Pretium lectus quam id leo. Urna et pharetra pharetra massa massa.
-            Adipiscing enim eu neque aliquam vestibulum morbi blandit cursus
-            risus.
+            <div className="text-[var(--line-color)]">
+              {lineName}
+            </div>
           </div>
-        </div>
-      ))}
-      <div class="bg-bakerloo text-black p-4 font-sans">
-        Bakerloo Line
-      </div>
+        )
+      })}
     </div>
     
   )

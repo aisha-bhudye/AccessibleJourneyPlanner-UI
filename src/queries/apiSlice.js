@@ -35,6 +35,3 @@ export const stationsApi = createApi({
 })
 
 export const { useGetStationsQuery, useBuildShortestPathMutation, useGetShortestPathQuery } = stationsApi
-
-
-

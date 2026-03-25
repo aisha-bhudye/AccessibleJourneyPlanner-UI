@@ -9,7 +9,7 @@
   --color-circle: oklch(0.90 0.20 100);
   --color-district: oklch(0.45 0.14 145);
   --color-dlr: oklch(0.67 0.13 195);
-  --color-hammersmith: oklch(0.80 0.10 350);
+  --color-hammersmith-city: oklch(0.80 0.10 350);
   --color-jubilee: oklch(0.70 0.03 250);
   --color-metropolitan: oklch(0.52 0.18 340);
   --color-northern: oklch(0 0 0);
@@ -18,4 +18,34 @@
   --color-tramlink: oklch(0.75 0.17 110);
   --color-victoria: oklch(0.70 0.14 220);
   --color-waterloocity: oklch(0.82 0.08 180);
+}
+
+/* Layout debugging helpers */
+.debug * {
+  outline: 1px dashed rgba(0, 0, 0, 0.25);
+}
+
+.debug-container {
+  outline: 2px solid rgba(59, 130, 246, 0.8); /* blue */
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+.debug-section {
+  outline: 2px solid rgba(16, 185, 129, 0.8); /* green */
+  background-color: rgba(16, 185, 129, 0.05);
+}
+
+.debug-subsection {
+  outline: 2px solid rgba(234, 179, 8, 0.9); /* yellow */
+  background-color: rgba(234, 179, 8, 0.05);
+}
+
+.debug-card {
+  outline: 2px solid rgba(234, 49, 8, 0.9); /* red */
+  background-color: rgba(234, 179, 8, 0.05);
+}
+
+.debug-item {
+  outline: 2px solid rgba(234, 8, 204, 0.9); /* purple */
+  background-color: rgba(234, 179, 8, 0.05);
 }
