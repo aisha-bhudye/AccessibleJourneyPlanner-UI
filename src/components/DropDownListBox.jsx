@@ -29,8 +29,8 @@ const DropDownListBox = () => {
     e.preventDefault();
 
     const userSelectedStations = {
-      fromStationId,
-      toStationId,
+      fromStationId: fromStationId,
+      toStationId: toStationId,
     };
 
     dispatch(setSelectedStations(userSelectedStations));
