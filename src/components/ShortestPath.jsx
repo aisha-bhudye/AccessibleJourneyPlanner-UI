@@ -19,9 +19,23 @@ const LINE_COLOURS = {
   default: '#CBD5E1', // slate-300-ish fallback
 }
 
+function AdditionalInfo({section}){
+  if (section.direction){
+    return <div className="text-[var(--line-color)]">{section.direction}</div>
+  }
+  if (section.means && section.end){
+    return <div className="text-[var(--line-color)]">{section.means} to {section.end}</div>
+  }
+}
+function Stops({ section }) {
+  if (section?.stops) {
+    return <div className="mb-1 sm:mb-0">{section?.stops} stops</div>  
+  }
+  return <div className="h-8 mb-1 sm:mb-0" aria-hidden />;
+}
 
-const ShortestPath = () => {
-  const storedSelectedStations = useSelector(selectedStations)
+const ShortestPath = ({columnId}) => {
+  const storedSelectedStations = useSelector(selectedStations(columnId))
 
   // Only run the query when we actually have stations to post.
   const shouldSkip =
@@ -29,7 +43,7 @@ const ShortestPath = () => {
     Object.keys(storedSelectedStations).length === 0
 
   const {
-    data: shortestPathStations = [],
+    data: shortestPathResult = [],
     isLoading,
     isFetching,
     isError,
@@ -62,13 +76,13 @@ const ShortestPath = () => {
 
   return (
     <div className="-my-6">
-      {shortestPathStations.map((station) => {
-        const lineName = station.lines?.[0] ?? ''
+      {shortestPathResult.map((section) => {
+        const lineName = section.lines?.[0] ?? ''
         const lineColour = LINE_COLOURS[lineName] ?? LINE_COLOURS.default
 
         return (
         <div
-          key={station.id ?? station.name}
+          key={section.start ?? section.id}
           className="relative pl-8 sm:pl-32 py-6 group"
           style={{ '--line-color': lineColour }}          
         >
@@ -89,7 +103,7 @@ const ShortestPath = () => {
               ].join(' ')}
             >  
             <div className="text-xl font-bold text-slate-900">
-              {station.name}
+              {section.start}
             </div>                     
             <div
               className="
@@ -102,7 +116,7 @@ const ShortestPath = () => {
               "
               aria-hidden
             >
-              {station.lines.map((line) => {
+              {section?.lines?.map((line) => {
                 const colour = LINE_COLOURS[line] ?? LINE_COLOURS.default
 
                 return (
@@ -120,9 +134,8 @@ const ShortestPath = () => {
             </div>
           </div>
 
-            <div className="text-[var(--line-color)]">
-              {lineName}
-            </div>
+          <AdditionalInfo section={section} />
+          <Stops section={section} />
           </div>
         )
       })}
