@@ -3,24 +3,24 @@ import { createSlice } from '@reduxjs/toolkit'
 const shortestPathSlice = createSlice({
   name: 'shortestPath',
   initialState: {
-    columns: {}, // { [columnId]: { fromStationId, toStationId } | null }
+    columns: {}, // { [columnId]: { fromStationId, toStationId, weightsType } | null }
   },
   reducers: {
-    setSelectedStations(state, action) {
-      const { columnId, fromStationId, toStationId } = action.payload
-      state.columns[columnId] = { fromStationId, toStationId }
+    setSearchParams(state, action) {
+      const { columnId, fromStationId, toStationId, weightType} = action.payload
+      state.columns[columnId] = { fromStationId, toStationId, weightType}
     },
-    resetSelectedStations(state, action) {
+    resetSearchParams(state, action) {
       const { columnId } = action.payload
       state.columns[columnId] = null
     },
   },
 })
 
-export const { setSelectedStations, resetSelectedStations } = shortestPathSlice.actions
+export const { setSearchParams, resetSearchParams } = shortestPathSlice.actions
 
 // Selector — takes columnId as argument
-export const selectedStations = (columnId) => (state) =>
+export const searchParams = (columnId) => (state) =>
   state.shortestPath.columns[columnId] ?? null
 
 export default shortestPathSlice.reducer

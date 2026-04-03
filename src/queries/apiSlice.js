@@ -15,19 +15,19 @@ export const stationsApi = createApi({
       }),
     }),
 
-    buildShortestPath: builder.mutation({
-      query: ({ fromStationId, toStationId }) => ({
+    buildShortestPath: builder.mutation({ //TODO: Why doesn't this work?
+      query: ({ fromStationId, toStationId, weightType }) => ({
         url: API_URL.SHORTEST_PATH,
         method: 'POST',
-        body: { fromStationId, toStationId },
+        body: { fromStationId, toStationId, weightType },
       }),
     }),
 
     getShortestPath: builder.query({
-      query: ({ fromStationId, toStationId }) => ({
+      query: ({ fromStationId, toStationId, weightType }) => ({
         url: API_URL.SHORTEST_PATH,
         method: 'POST',
-        body: { fromStationId, toStationId },
+        body: { fromStationId, toStationId, weightType },
       }),
     }),
 

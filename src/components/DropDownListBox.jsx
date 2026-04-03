@@ -1,12 +1,19 @@
 import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { setSelectedStations, resetSelectedStations } from "../state/shortestPathSlice";
+import { setSearchParams, resetSearchParams } from "../state/shortestPathSlice";
 import { useGetStationsQuery } from "../queries/apiSlice";
+
+const WEIGHT_TYPES = [
+  { value: "distance", label: "Distance" },
+  { value: "runtime", label: "Runtime" },
+  { value: "fixed", label: "Fixed" },
+];
 
 const DropDownListBox = ({ columnId }) => {
   const dispatch = useDispatch();
   const [fromStationId, setFromStationId] = useState("");
   const [toStationId, setToStationId] = useState("");
+  const [weightType, setWeightType] = useState("distance");
 
   const {
     data: stationOptions = [],
@@ -17,12 +24,12 @@ const DropDownListBox = ({ columnId }) => {
   } = useGetStationsQuery();
 
   useEffect(() => {
-    dispatch(resetSelectedStations({ columnId }));
+    dispatch(resetSearchParams({ columnId }));
   }, [dispatch, columnId]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(setSelectedStations({ columnId, fromStationId, toStationId }));
+    dispatch(setSearchParams({ columnId, fromStationId, toStationId, weightType }));
   };
 
   const disableSubmit = !fromStationId || !toStationId || isLoading || isFetching;
@@ -65,6 +72,19 @@ const DropDownListBox = ({ columnId }) => {
             <option value="">Select station</option>
             {stationOptions.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+          <span>Weight Type:</span>
+          <select
+            value={weightType}
+            onChange={(e) => setWeightType(e.target.value)}
+            className="w-fit rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >
+            {WEIGHT_TYPES.map((w) => (
+              <option key={w.value} value={w.value}>{w.label}</option>
             ))}
           </select>
         </label>

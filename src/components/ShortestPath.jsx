@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux'
-import { selectedStations } from '../state/shortestPathSlice'
+import { searchParams } from '../state/shortestPathSlice'
 import { useGetShortestPathQuery } from '../queries/apiSlice'
 
 // Map your line names (or ids) to actual colours.
@@ -13,34 +13,35 @@ const LINE_COLOURS = {
   jubilee: '#A0A5A9',
   metropolitan: '#9B0056',
   northern: '#000000',
-  piccadilly: '#003688',
+  picadilly: '#003688',
   victoria: '#0098D4',
   waterlooandcity: '#95CDBA',
-  default: '#CBD5E1', // slate-300-ish fallback
+  default: '#C9C5B1', // slate gray fallback
 }
 
 function AdditionalInfo({section}){
   if (section.direction){
-    return <div className="text-[var(--line-color)]">{section.direction}</div>
+    return <div className="text-[var(--line-color)] translate-y-3">{section.direction}</div>
   }
   if (section.means && section.end){
-    return <div className="text-[var(--line-color)]">{section.means} to {section.end}</div>
+    return <div className="text-[var(--line-color)] translate-y-9">{section.means} to {section.end}</div>
   }
 }
 function Stops({ section }) {
   if (section?.stops) {
-    return <div className="mb-1 sm:mb-0">{section?.stops} stops</div>  
+    return <div className="mb-1 sm:mb-0 translate-y-2
+    "> + {section?.stops} stops</div>  
   }
   return <div className="h-8 mb-1 sm:mb-0" aria-hidden />;
 }
 
 const ShortestPath = ({columnId}) => {
-  const storedSelectedStations = useSelector(selectedStations(columnId))
+  const storedSearchParams = useSelector(searchParams(columnId))
 
   // Only run the query when we actually have stations to post.
   const shouldSkip =
-    !storedSelectedStations ||
-    Object.keys(storedSelectedStations).length === 0
+    !storedSearchParams ||
+    Object.keys(storedSearchParams).length === 0
 
   const {
     data: shortestPathResult = [],
@@ -48,7 +49,7 @@ const ShortestPath = ({columnId}) => {
     isFetching,
     isError,
     error,
-  } = useGetShortestPathQuery(storedSelectedStations, {
+  } = useGetShortestPathQuery(storedSearchParams, {
     skip: shouldSkip,
     // Optional: always refetch when args change or component remounts
     refetchOnMountOrArgChange: true,
@@ -77,7 +78,8 @@ const ShortestPath = ({columnId}) => {
   return (
     <div className="-my-6">
       {shortestPathResult.map((section) => {
-        const lineName = section.lines?.[0] ?? ''
+
+        const lineName = section.means?.toLowerCase() ?? ''
         const lineColour = LINE_COLOURS[lineName] ?? LINE_COLOURS.default
 
         return (
@@ -97,7 +99,7 @@ const ShortestPath = ({columnId}) => {
                 'before:-translate-x-1/2 before:translate-y-3',
                 'after:absolute after:left-2 sm:after:left-0',
                 'after:w-2 after:h-2 after:bg-white',
-                'after:border-4 after:box-content after:border-red-600',
+                'after:border-4 after:box-content after:border-[var(--line-color)]',
                 'after:rounded-full sm:after:ml-[6.5rem]',
                 'after:-translate-x-1/2 after:translate-y-1.5',
               ].join(' ')}
