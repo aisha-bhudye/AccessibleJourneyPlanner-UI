@@ -2,18 +2,15 @@ import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { setSearchParams, resetSearchParams } from "../state/shortestPathSlice";
 import { useGetStationsQuery } from "../queries/apiSlice";
+import { WEIGHT_TYPES, RESULT_TYPES } from "../constants";
 
-const WEIGHT_TYPES = [
-  { value: "distance", label: "Distance" },
-  { value: "runtime", label: "Runtime" },
-  { value: "fixed", label: "Fixed" },
-];
-
-const DropDownListBox = ({ columnId }) => {
+const SummaryForm = ({ columnId }) => {
+  
   const dispatch = useDispatch();
   const [fromStationId, setFromStationId] = useState("");
   const [toStationId, setToStationId] = useState("");
-  const [weightType, setWeightType] = useState("distance");
+  const [weightType, setWeightType] = useState("runtime");
+  const [resultType, setResultType] = useState("summary");
 
   const {
     data: stationOptions = [],
@@ -29,7 +26,7 @@ const DropDownListBox = ({ columnId }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(setSearchParams({ columnId, fromStationId, toStationId, weightType }));
+    dispatch(setSearchParams({ columnId, fromStationId, toStationId, weightType, resultType }));
   };
 
   const disableSubmit = !fromStationId || !toStationId || isLoading || isFetching;
@@ -89,6 +86,19 @@ const DropDownListBox = ({ columnId }) => {
           </select>
         </label>
 
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+          <span>Result Type:</span>
+          <select
+            value={resultType}
+            onChange={(e) => setResultType(e.target.value)}
+            className="w-fit rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >
+            {RESULT_TYPES.map((w) => (
+              <option key={w.value} value={w.value}>{w.label}</option>
+            ))}
+          </select>
+        </label>
+
         <button
           type="submit"
           disabled={disableSubmit}
@@ -101,4 +111,4 @@ const DropDownListBox = ({ columnId }) => {
   );
 };
 
-export default DropDownListBox;
+export default SummaryForm;

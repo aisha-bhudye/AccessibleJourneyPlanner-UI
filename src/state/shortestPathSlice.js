@@ -7,8 +7,8 @@ const shortestPathSlice = createSlice({
   },
   reducers: {
     setSearchParams(state, action) {
-      const { columnId, fromStationId, toStationId, weightType} = action.payload
-      state.columns[columnId] = { fromStationId, toStationId, weightType}
+      const { columnId, fromStationId, toStationId, weightType, resultType} = action.payload
+      state.columns[columnId] = { fromStationId, toStationId, weightType, resultType}
     },
     resetSearchParams(state, action) {
       const { columnId } = action.payload

@@ -24,10 +24,10 @@ export const stationsApi = createApi({
     }),
 
     getShortestPath: builder.query({
-      query: ({ fromStationId, toStationId, weightType }) => ({
+      query: ({ fromStationId, toStationId, weightType, resultType }) => ({
         url: API_URL.SHORTEST_PATH,
         method: 'POST',
-        body: { fromStationId, toStationId, weightType },
+        body: { fromStationId, toStationId, weightType, resultType },
       }),
     }),
 
