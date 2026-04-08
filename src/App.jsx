@@ -1,15 +1,15 @@
 
-import { AllStops } from "./pages/AllStops";
-import { Summary } from "./pages/Summary";
+import { SingleJourney } from "./pages/SingleJourney";
+import { CompareJourneys } from "./pages/CompareJourneys";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AllStops />} />
-        <Route path="/summary" element={<Summary />} />    
-        <Route path="/allStops" element={<AllStops />} />   
+        <Route path="/" element={<SingleJourney />} />
+        <Route path="/compare" element={<CompareJourneys />} />    
+        <Route path="/single" element={<SingleJourney />} />   
       </Routes>
     </BrowserRouter>
   );

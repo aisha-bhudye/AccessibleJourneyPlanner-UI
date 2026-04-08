@@ -11,7 +11,7 @@ const Column = ({ columnId, label }) => (
   </div>
 );
 
-export const Summary = () => (
+export const CompareJourneys = () => (
   <div className="relative font-lato antialiased">
     <main className="relative min-h-screen flex flex-col justify-center bg-slate-50 overflow-hidden">
       <div className="w-full max-w-6xl mx-auto px-4 md:px-6 py-24">
