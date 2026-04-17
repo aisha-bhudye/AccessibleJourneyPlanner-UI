@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { setSearchParams, resetSearchParams } from "../state/shortestPathSlice";
+import { setCompareSearchParams, resetCompareSearchParams } from "../state/compareFormSlice";
 import { useGetStationsQuery } from "../queries/apiSlice";
 import { WEIGHT_TYPES, RESULT_TYPES } from "../constants";
 
-const SummaryForm = ({ columnId }) => {
+const CompareForm = ({ columnId }) => {
   
   const dispatch = useDispatch();
   const [fromStationId, setFromStationId] = useState("");
@@ -21,12 +21,12 @@ const SummaryForm = ({ columnId }) => {
   } = useGetStationsQuery();
 
   useEffect(() => {
-    dispatch(resetSearchParams({ columnId }));
+    dispatch(resetCompareSearchParams({ columnId }));
   }, [dispatch, columnId]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(setSearchParams({ columnId, fromStationId, toStationId, weightType, resultType }));
+    dispatch(setCompareSearchParams({ columnId, fromStationId, toStationId, weightType, resultType }));
   };
 
   const disableSubmit = !fromStationId || !toStationId || isLoading || isFetching;
@@ -111,4 +111,4 @@ const SummaryForm = ({ columnId }) => {
   );
 };
 
-export default SummaryForm;
+export default CompareForm;

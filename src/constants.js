@@ -4,6 +4,11 @@ export const API_URL = {
   SHORTEST_PATH: "shortestPath",
 };
 
+export const SIMPLE_FORM_TYPES = [
+  { value: "novice", label: "Novice" },
+  { value: "regular", label: "Regular" },
+]
+
 export const WEIGHT_TYPES = [
   { value: "distance", label: "Distance" },
   { value: "runtime", label: "Runtime" },
@@ -27,5 +32,5 @@ export const LINE_COLOURS = {
   picadilly: '#003688',
   victoria: '#0098D4',
   waterlooandcity: '#95CDBA',
-  default: '#C9C5B1', // slate gray fallback
+  default: '#9C9652', // slate gray fallback
 }

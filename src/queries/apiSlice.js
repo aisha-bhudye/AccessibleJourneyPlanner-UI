@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { API_URL } from '../constants'
 
 export const stationsApi = createApi({
+  
   reducerPath: 'stationsApi',
   baseQuery: fetchBaseQuery({
     // If API_URL.* are absolute URLs, baseUrl can be ''.
@@ -15,15 +16,7 @@ export const stationsApi = createApi({
       }),
     }),
 
-    buildShortestPath: builder.mutation({ //TODO: Why doesn't this work?
-      query: ({ fromStationId, toStationId, weightType }) => ({
-        url: API_URL.SHORTEST_PATH,
-        method: 'POST',
-        body: { fromStationId, toStationId, weightType },
-      }),
-    }),
-
-    getShortestPath: builder.query({
+    getCompareShortestPath: builder.query({
       query: ({ fromStationId, toStationId, weightType, resultType }) => ({
         url: API_URL.SHORTEST_PATH,
         method: 'POST',
@@ -31,7 +24,15 @@ export const stationsApi = createApi({
       }),
     }),
 
+    getSimpleShortestPath: builder.query({
+      query: ({ fromStationId, toStationId, simpleFormOption }) => ({
+        url: API_URL.SHORTEST_PATH,
+        method: 'POST',
+        body: { fromStationId, toStationId, simpleFormOption },
+      }),
+    }),
+
   }),
 })
 
-export const { useGetStationsQuery, useBuildShortestPathMutation, useGetShortestPathQuery } = stationsApi
+export const { useGetStationsQuery, useGetCompareShortestPathQuery, useGetSimpleShortestPathQuery} = stationsApi

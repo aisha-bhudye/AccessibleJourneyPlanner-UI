@@ -1,22 +1,20 @@
-import { useSelector } from "react-redux";
-import { searchParams } from "../state/shortestPathSlice";
-import { useGetShortestPathQuery } from "../queries/apiSlice";
 import { LINE_COLOURS } from "../constants";
 
-function SummaryResult({ shortestPathResult }) {
+export function SummaryResult({ shortestPathResult, fieldSuffix }) {
   return (
     <div className="-my-6">
       {shortestPathResult.map((section, index) => {
         const lineName = section.means?.toLowerCase() ?? "";
         const lineColour = LINE_COLOURS[lineName] ?? LINE_COLOURS.default;
         const previousLineName = section.previousMeans?.toLowerCase() ?? "";
-        const previousLineColour =
-          LINE_COLOURS[previousLineName] ?? LINE_COLOURS.default;
+        const previousLineColour = LINE_COLOURS[previousLineName] ?? LINE_COLOURS.default;
         const odd = index % 2 !== 1;
+        const startFieldName = fieldSuffix? 'start' + fieldSuffix : 'start';
+        const endFieldName = fieldSuffix? 'end' + fieldSuffix : 'end';
 
         return (
           <div
-            key={section.start}
+            key={section[startFieldName]}
             className="relative pl-8 sm:pl-32 py-6 group"
             style={{
               "--previous-line-colour": previousLineColour,
@@ -24,63 +22,22 @@ function SummaryResult({ shortestPathResult }) {
             }}
           >
             <div className="h-8 mb-1 sm:mb-0" aria-hidden />
-            {!odd && <StationRow section={section} lineColour={lineColour} />}
+            {!odd && <StationRow section={section} lineColour={lineColour} startFieldName={startFieldName} />}
             {odd && (
               <SegmentRow
                 section={section}
                 lineColour={lineColour}
                 previousLineColour={previousLineColour}
-              />
+                startFieldName={startFieldName} />
             )}
-            <AdditionalInfo section={section} />
+            <AdditionalInfo section={section} endFieldName={endFieldName} />
             <Stops section={section} />
           </div>
         );
       })}
     </div>
   );
-}
-
-function AllStopsResult({ shortestPathResult }) {
-  return (
-    <div className="-my-6">
-      {shortestPathResult.map((section) => {
-        const lineName = section.means?.toLowerCase() ?? "";
-        const lineColour = LINE_COLOURS[lineName] ?? LINE_COLOURS.default;
-        const previousLineName = section.previousMeans?.toLowerCase() ?? "";
-        const previousLineColour =
-          LINE_COLOURS[previousLineName] ?? LINE_COLOURS.default;
-
-        return (
-          <div
-            key={section.start}
-            className="relative pl-8 sm:pl-32 py-6 group"
-            style={{
-              "--previous-line-colour": previousLineColour,
-              "--line-color": lineColour,
-            }}
-          >
-            <div className="h-8 mb-1 sm:mb-0" aria-hidden />
-            {!section.previousMeans && (
-              <StationRow section={section} lineColour={lineColour} />
-            )}                          
-            {section.previousMeans && (
-              <SegmentRow
-                section={section}
-                lineColour={lineColour}
-                previousLineColour={previousLineColour}
-              />
-            )}
-            <AdditionalInfo section={section} />
-            <Stops section={section} />
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function StationRow({ section, lineColour }) {
+}export function StationRow({ section, lineColour, startFieldName }) {
   return (
     <div
       style={{ "--line-color": lineColour }}
@@ -98,13 +55,12 @@ function StationRow({ section, lineColour }) {
         "after:-translate-x-1/2 after:translate-y-1.5",
       ].join(" ")}
     >
-      <div className="text-l font-bold text-slate-900">{section.start}</div>
-      <LineColourPips lines={section?.lines} />
+      <div className="text-l font-bold text-slate-900">{section[startFieldName]}</div>
+      <LineColourPips lines={section?.displayLines} />
     </div>
   );
 }
-
-function SegmentRow({ section, lineColour, previousLineColour }) {
+export function SegmentRow({ section, lineColour, previousLineColour, startFieldName }) {
 
   return (
     <div
@@ -127,13 +83,12 @@ function SegmentRow({ section, lineColour, previousLineColour }) {
         "after:-translate-x-1/2 after:translate-y-1.5",
       ].join(" ")}
     >
-      <div className="text-l font-bold text-slate-900">{section.start}</div>
+      <div className="text-l font-bold text-slate-900">{section[startFieldName]}</div>
       <LineColourPips lines={section?.lines} />
     </div>
   );
 }
-
-function AdditionalInfo({ section }) {
+export function AdditionalInfo({ section, endFieldName }) {
   if (section.direction) {
     return (
       <div className="text-[var(--line-color)] translate-y-3">
@@ -143,13 +98,13 @@ function AdditionalInfo({ section }) {
   }
   if (section.means && section.end) {
     return (
-      <div className="text-[var(--line-color)] translate-y-11 text-xs">
-        {section.means} to {section.end}
+      <div className="text-[var(--line-color)] translate-y-11 text-l font-extrabold">
+        {section.means} to {section[endFieldName]}
       </div>
     );
   }
 }
-function Stops({ section }) {
+export function Stops({ section }) {
   if (section?.stops) {
     return (
       <div className="mb-1 sm:mb-0 translate-y-2">
@@ -160,8 +115,7 @@ function Stops({ section }) {
   }
   return <div className="h-8 mb-1 sm:mb-0" aria-hidden />;
 }
-
-function LineColourPips({ lines }) {
+export function LineColourPips({ lines }) {
   if (!lines?.length) return null;
   return (
     <div
@@ -178,59 +132,51 @@ function LineColourPips({ lines }) {
               width: "0.75rem",
               height: "0.5rem",
               backgroundColor: colour,
-            }}
-          />
+            }} />
         );
       })}
     </div>
   );
 }
 
-const ShortestPath = ({ columnId }) => {
-  const storedSearchParams = useSelector(searchParams(columnId));
 
-  // Only run the query when we actually have stations to post.
-  const shouldSkip =
-    !storedSearchParams || Object.keys(storedSearchParams).length === 0;
+export function AllStopsResult({ shortestPathResult }) {
 
-  const {
-    data: shortestPathResult = [],
-    isLoading,
-    isFetching,
-    isError,
-    error,
-  } = useGetShortestPathQuery(storedSearchParams, {
-    skip: shouldSkip,
-    // Optional: always refetch when args change or component remounts
-    refetchOnMountOrArgChange: true,
-  });
+  const startFieldName = 'start';
+  const endFieldName = 'end';
+  return (
+    <div className="-my-6">
+      {shortestPathResult.map((section) => {
+        const lineName = section.means?.toLowerCase() ?? "";
+        const lineColour = LINE_COLOURS[lineName] ?? LINE_COLOURS.default;
+        const previousLineName = section.previousMeans?.toLowerCase() ?? "";
+        const previousLineColour = LINE_COLOURS[previousLineName] ?? LINE_COLOURS.default;
 
-  if (shouldSkip) {
-    return (
-      <div className="text-slate-500">
-        Select stations to calculate the shortest path.
-      </div>
-    );
-  }
+        return (
+          <div
+            key={section.start}
+            className="relative pl-8 sm:pl-32 py-6 group"
+            style={{
+              "--previous-line-colour": previousLineColour,
+              "--line-color": lineColour,
+            }}
+          >
+            <div className="h-8 mb-1 sm:mb-0" aria-hidden />
+            {!section.previousMeans && (
+              <StationRow section={section} lineColour={lineColour} startFieldName={startFieldName} />
+            )}
+            {section.previousMeans && (
+              <SegmentRow
+                section={section}
+                lineColour={lineColour}
+                previousLineColour={previousLineColour} startFieldName={startFieldName} />
+            )}
+            <AdditionalInfo section={section} endFieldName={endFieldName} />
+            <Stops section={section} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
-  if (isLoading || isFetching) {
-    return <div className="text-slate-500">Calculating shortest path…</div>;
-  }
-
-  if (isError) {
-    return (
-      <div className="text-red-600">
-        Failed to fetch shortest path: {String(error?.status || error)}
-      </div>
-    );
-  }
-
-
-  if (storedSearchParams.resultType === 'summary') { 
-    return <SummaryResult shortestPathResult={shortestPathResult} />;
-  } else { 
-    return <AllStopsResult shortestPathResult={shortestPathResult} />;
-  }
-};
-
-export default ShortestPath;

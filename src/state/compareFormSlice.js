@@ -1,26 +1,26 @@
 import { createSlice } from '@reduxjs/toolkit'
 
-const shortestPathSlice = createSlice({
-  name: 'shortestPath',
+const compareFormSlice = createSlice({
+  name: 'compareForm',
   initialState: {
     columns: {}, // { [columnId]: { fromStationId, toStationId, weightsType } | null }
   },
   reducers: {
-    setSearchParams(state, action) {
+    setCompareSearchParams(state, action) {
       const { columnId, fromStationId, toStationId, weightType, resultType} = action.payload
       state.columns[columnId] = { fromStationId, toStationId, weightType, resultType}
     },
-    resetSearchParams(state, action) {
+    resetCompareSearchParams(state, action) {
       const { columnId } = action.payload
       state.columns[columnId] = null
     },
   },
 })
 
-export const { setSearchParams, resetSearchParams } = shortestPathSlice.actions
+export const { setCompareSearchParams, resetCompareSearchParams } = compareFormSlice.actions
 
 // Selector — takes columnId as argument
-export const searchParams = (columnId) => (state) =>
-  state.shortestPath.columns[columnId] ?? null
+export const compareSearchParams = (columnId) => (state) =>
+  state.compareForm.columns[columnId] ?? null
 
-export default shortestPathSlice.reducer
+export default compareFormSlice.reducer
