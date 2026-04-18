@@ -25,6 +25,7 @@ FROM node:24-slim
 RUN npm install -g serve
 WORKDIR /app
 # Copy only the built folder from the previous step
-COPY --from=build-step /app/build ./build
+COPY --from=build-step /app/dist ./dist
+
 # Serve the folder on the $PORT provided by Cloud Run
-CMD ["sh", "-c", "serve -s build -l $PORT"]
+CMD ["sh", "-c", "serve -s dist -l $PORT"]
