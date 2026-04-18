@@ -11,32 +11,20 @@
 
 # Use the official lightweight Node.js image.
 # https://hub.docker.com/_/node
-FROM node:24-slim
 
-# Create a directory for our application in the container 
-RUN mkdir -p /usr/src/app
-
-# Set this new directory as our working directory for subsequent instructions
-WORKDIR /usr/src/app
-
-# Copy all files in the current directory into the container
-COPY . .
-
-# Set the PYTHONPATH environment variable, which is occasionally necessary for certain node packages
-# 'PWD' is an environment variable that stores the path of the current working directory
-ENV PYTHONPATH=${PYTHONPATH}:${PWD}
-
-# Set the environment variable for the application's port
-# (Be sure to replace '4200' with your application's specific port number if different)
-ENV PORT 8080
-
-# Install 'serve', a static file serving package globally in the container
-RUN npm install -g serve
-
-# Install all the node modules required by the React app
+# Step 1: Build the React app
+FROM node:24 AS build-step
+WORKDIR /app
+COPY package*.json ./
 RUN npm install
-# Build the React app
+COPY . .
 RUN npm run build
 
-# Serve the 'build' directory on port 8080 using 'serve'
-CMD ["serve", "-s", "-l", "8080", "./build"]
+# Step 2: Serve the app using a lightweight server
+FROM node:24-slim
+RUN npm install -g serve
+WORKDIR /app
+# Copy only the built folder from the previous step
+COPY --from=build-step /app/build ./build
+# Serve the folder on the $PORT provided by Cloud Run
+CMD ["sh", "-c", "serve -s build -l $PORT"]
