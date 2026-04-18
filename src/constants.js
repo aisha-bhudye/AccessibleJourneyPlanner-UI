@@ -1,5 +1,5 @@
 export const API_URL = {
-  BASE: "http://localhost:8080",
+  BASE: import.meta.env.VITE_REACT_APP_API_URL_BASE,
   STATIONS: "stations",
   SHORTEST_PATH: "shortestPath",
 };
