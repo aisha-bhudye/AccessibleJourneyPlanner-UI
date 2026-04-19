@@ -7,8 +7,7 @@
     "start": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "serve": "node index.js"    
+    "preview": "vite preview"  
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.2",
