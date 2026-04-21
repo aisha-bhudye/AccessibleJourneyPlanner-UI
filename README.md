@@ -1,4 +1,4 @@
-# Flexible Journey Planner
+# Flexible Journey Planner (Front-end application)
 
 This project is built using React + Vite and was initially created based on a template mentioned in [this guide](https://dev.to/igorcastilhos/connecting-a-react-frontend-with-a-nodejs-express-backend-4d82). This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
  
@@ -7,7 +7,7 @@ This project is built using React + Vite and was initially created based on a te
 
 > **TLDR**: On a target system that already has npm (version 10 or above) installed, please use the following commands to get the application up and running.  
 `npm i`  
-`npm run start`
+`npm run dev`
 
 ### Step 1. Node Package Manager (npm)
 
@@ -36,7 +36,7 @@ Run the command `npm install` or `npm i` to ensure that all the modules that the
 
 Run the command `npm run dev` to start the application. The front-end application will then be served at http://localhost:5173.
 
-If the back-end application was already running before the front-end application was started, going to the homepage will load a functional search screen. However, if the following screen shows with an error message, it is likely that the back-end application is not up and running.
+If the back-end application was already running before this front-end application was started, going to the homepage will load a functional search screen. However, if the following screen shows with an error message, it is likely that the back-end application is not up and running.
 ![Backend not running](/readme_images/Stations_Load_Fail.png)
 
 
