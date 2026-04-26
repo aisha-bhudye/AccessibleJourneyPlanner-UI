@@ -57,6 +57,7 @@ If all has gone well, the homepage will load up without any errors and allow the
 ### 4. Known limitations
 * As stated above, the purpose of this application was to demonstrate that it is possible to build an inclusive experience for users of varying abilities. It was not to provide the extensive range of options that the TfL app does.
 * It is possible or even likely that the shortest path shown by this application will be different from the one shown by the TfL app. There are multiple reasons why that might be the case:
+  * The algorithm will calculate the shortest path blindly and will not consider whether the shortest path is cognitively the simplest. For example, it might get a user to switch to the Victoria line at Finsbury park on their way to Central London even though that is not necessary.
   * This application does not deal with real time delays.
   * This application does not cater for transit times as sometimes it can take quite a while to move from one platform to another, an example of this being Bank station.
 * This application loaded data only for tube stations. Stations on the Elizabeth line, the DLR and the Overground were not loaded due to time and technical constraints and because it was not part of the goal of the project.
