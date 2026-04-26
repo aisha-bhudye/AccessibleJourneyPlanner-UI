@@ -11,6 +11,7 @@ const SimpleForm = ({ columnId }) => {
   const [fromStationId, setFromStationId] = useState("");
   const [toStationId, setToStationId] = useState("");
   const [simpleFormOption, setSimpleFormOption] = useState("novice");
+  const [sameStationError, setSameStationError] = useState(false);
 
   const {
     data: stationOptions = [],
@@ -25,6 +26,11 @@ const SimpleForm = ({ columnId }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (fromStationId && toStationId && fromStationId === toStationId) {
+      setSameStationError(true);
+      return;
+    }
+    setSameStationError(false);
     dispatch(setSimpleSearchParams({ columnId, fromStationId, toStationId, simpleFormOption }));
   };
 
@@ -46,7 +52,7 @@ const SimpleForm = ({ columnId }) => {
           <span>From Station:</span>
           <select
             value={fromStationId}
-            onChange={(e) => setFromStationId(e.target.value)}
+            onChange={(e) => {setFromStationId(e.target.value); setSameStationError(false); }}
             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             disabled={isLoading || isFetching || isError}
           >
@@ -61,7 +67,7 @@ const SimpleForm = ({ columnId }) => {
           <span>To Station:</span>
           <select
             value={toStationId}
-            onChange={(e) => setToStationId(e.target.value)}
+            onChange={(e) => {setToStationId(e.target.value); setSameStationError(false); }}
             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             disabled={isLoading || isFetching || isError}
           >
@@ -92,6 +98,9 @@ const SimpleForm = ({ columnId }) => {
         >
           Find Path
         </button>
+        {sameStationError && (
+          <p className="text-l text-red-600">From and To stations must be different.</p>
+        )}
       </form>
     </div>
   );
